@@ -1,11 +1,31 @@
 {
   "rules": {
-    ".read": "auth != null || true",
-    ".write": "auth != null || true",
+    ".read": false,
+    ".write": false,
     "votes": {
       ".read": true,
-      ".write": true,
-      ".indexOn": ["username", "candidateId", "timestamp"]
+      "$username": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['username', 'candidateId', 'candidateName', 'timestamp', 'timestampLocal']) && newData.child('username').val() === $username",
+        "username": {
+          ".validate": "newData.isString()"
+        },
+        "candidateId": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 3"
+        },
+        "candidateName": {
+          ".validate": "newData.isString() && newData.val().length < 100"
+        },
+        "timestamp": {
+          ".validate": "newData.isNumber()"
+        },
+        "timestampLocal": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

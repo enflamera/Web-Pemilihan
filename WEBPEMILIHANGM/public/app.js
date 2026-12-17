@@ -1,24 +1,18 @@
-// ═══════════════════════════════════════
-// FIREBASE CONFIG — Ganti dengan config Firebase Anda
-// ═══════════════════════════════════════
-// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyCVvkPFxieW9of8tCRq027HFr5Yr-6_1YE",
-  authDomain: "pemilihan-gm.firebaseapp.com",
-  projectId: "pemilihan-gm",
-  storageBucket: "pemilihan-gm.firebasestorage.app",
-  messagingSenderId: "625067987095",
-  appId: "1:625067987095:web:db1e5fbf4aeef5b58519d2",
+  apiKey: "AIzaSyBEhtrcnJRe_s28pKf9MHD6DpnY2c-uAYo",
+  authDomain: "web-pemilihan.firebaseapp.com",
+  projectId: "web-pemilihan",
+  storageBucket: "web-pemilihan.firebasestorage.app",
+  messagingSenderId: "757386318465",
+  appId: "1:757386318465:web:9e1fa1ac3c49059a9d7380",
   databaseURL:
-    "https://pemilihan-gm-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "https://web-pemilihan-default-rtdb.firebaseio.com/",
 };
 
-// Initialize Firebase (Compat API)
 firebase.initializeApp(firebaseConfig);
 let db = firebase.database();
 let firebaseConnected = false;
 
-// Test connection
 db.ref(".info/connected").on("value", (snapshot) => {
   if (snapshot.val() === true) {
     firebaseConnected = true;
@@ -29,10 +23,9 @@ db.ref(".info/connected").on("value", (snapshot) => {
   }
 });
 
-// Test permission untuk read votes
 db.ref("votes")
   .once("value")
-  .then((snapshot) => {
+  .then(() => {
     console.log("✅ Permission check: Can read /votes");
   })
   .catch((err) => {
@@ -40,52 +33,43 @@ db.ref("votes")
     showToast("⚠️ Masalah permission Firebase - hubungi admin", "error");
   });
 
-// ═══════════════════════════════════════
-// DATA KANDIDAT
-// ═══════════════════════════════════════
 const CANDIDATES = [
   {
     id: 1,
-    name: "Happy Ayu Shofiana ",
+    name: "Nama 01",
     title: "Kandidat No. 1",
-    desc: "Menjadikan New PLBS FM sebagai media kampus berbasis digital broadcasting yang kreatif, informatif, serta menjadi wadah pengembangan potensi mahasiswa di bidang komunikasi dan penyiaran.",
-    photo: "Asset/cagm/happy.jpeg",
+    desc: "VISI",
+    photo: "Asset/cagm/ava.jpg",
   },
   {
     id: 2,
-    name: "Nagisa Wienata",
+    name: "Nama 02",
     title: "Kandidat No. 2",
-    desc: "Mengembangkan UKM NEWPLBS FM sebagai UKM broadcasting kampus yang aktif, profesional, dan kekeluargaan dalam mengembangkan keterampilan penyiaran serta menghasilkan karya media yang informatif, edukatif, dan adaptif terhadap perkembangan digital.",
-    photo: "Asset/cagm/gisa.jpeg",
+    desc: "VISI",
+    photo: "Asset/cagm/ava.jpg",
   },
   {
     id: 3,
-    name: "Raja Akwila Indra Khairan",
+    name: "Nama 03",
     title: "Kandidat No. 3",
-    desc: "Menjadikan UKM New PLBS FM sebagai wadah bagi mahasiswa untuk mengembangkan minat bakat di bidang broadcasting dan public speaking, serta memperoleh pengalaman berorganisasi.",
-    photo: "Asset/cagm/raja.jpeg",
+    desc: "VISI",
+    photo: "Asset/cagm/ava.jpg",
   },
 ];
 
-// ═══════════════════════════════════════
-// AUTH DATA (Hardcoded)
-// ═══════════════════════════════════════
 function buildCredentials() {
   const users = {};
   users["admin"] = { password: "adminreor", role: "admin" };
   for (let i = 1; i <= 100; i++) {
-    users[`crew${i}`] = { password: "crew25", role: "voter" };
+    users[`crew${i}`] = { password: "crew26", role: "voter" };
   }
   for (let i = 1; i <= 100; i++) {
-    users[`cacrew${i}`] = { password: "crew26", role: "voter" };
+    users[`cacrew${i}`] = { password: "crew27", role: "voter" };
   }
   return users;
 }
 const CREDENTIALS = buildCredentials();
 
-// ═══════════════════════════════════════
-// APP STATE
-// ═══════════════════════════════════════
 let currentUser = null;
 let selectedCandidate = null;
 let chartBarInst = null,
@@ -94,9 +78,6 @@ let adminChartBarInst = null,
   adminChartPieInst = null;
 let unsubscribeVotes = null;
 
-// ═══════════════════════════════════════
-// SESSION PERSISTENCE
-// ═══════════════════════════════════════
 function saveSession(user) {
   sessionStorage.setItem("vote_user", JSON.stringify(user));
 }
@@ -111,9 +92,6 @@ function clearSession() {
   sessionStorage.removeItem("vote_user");
 }
 
-// ═══════════════════════════════════════
-// PAGE NAVIGATION
-// ═══════════════════════════════════════
 function showPage(id) {
   document
     .querySelectorAll(".page")
@@ -121,9 +99,6 @@ function showPage(id) {
   document.getElementById(id).classList.add("active");
 }
 
-// ═══════════════════════════════════════
-// LOGIN
-// ═══════════════════════════════════════
 document.getElementById("login-password").addEventListener("keydown", (e) => {
   if (e.key === "Enter") doLogin();
 });
@@ -159,9 +134,7 @@ async function doLogin() {
     return;
   }
 
-  // Cek apakah sudah pernah memilih
   try {
-    // Cek di Realtime Database
     if (firebaseConnected && db) {
       const snapshot = await db.ref(`votes/${username}`).get();
       if (snapshot.exists()) {
@@ -169,7 +142,6 @@ async function doLogin() {
         return;
       }
     } else {
-      // Cek di localStorage sebagai fallback
       const localVote = localStorage.getItem(`vote_${username}`);
       if (localVote) {
         showError("Anda sudah melakukan pemilihan sebelumnya.");
@@ -178,7 +150,6 @@ async function doLogin() {
     }
   } catch (e) {
     console.warn("Tidak bisa cek voting history:", e.message);
-    // Lanjutkan saja, mungkin internet error
   }
 
   currentUser = { username, role: "voter" };
@@ -192,9 +163,6 @@ function showError(msg) {
   el.classList.add("show");
 }
 
-// ═══════════════════════════════════════
-// LOGOUT
-// ═══════════════════════════════════════
 function doLogout() {
   console.log("🚪 Logging out...");
   if (unsubscribeVotes) {
@@ -211,9 +179,6 @@ function doLogout() {
   showPage("page-login");
 }
 
-// ═══════════════════════════════════════
-// VOTE PAGE
-// ═══════════════════════════════════════
 function loadVotePage() {
   showPage("page-vote");
   document.getElementById("vote-user-badge").textContent = currentUser.username;
@@ -281,11 +246,9 @@ async function submitVote() {
       throw new Error("Firebase tidak tersedia");
     }
 
-    // Simpan ke Realtime Database
     await db.ref(`votes/${currentUser.username}`).set(voteData);
     console.log("✅ Suara berhasil disimpan ke Realtime Database");
 
-    // Simpan juga ke localStorage
     localStorage.setItem(
       `vote_${currentUser.username}`,
       JSON.stringify(voteData)
@@ -295,7 +258,6 @@ async function submitVote() {
   } catch (e) {
     console.warn("Firebase error, menggunakan mode lokal:", e.message);
 
-    // Fallback: Simpan ke localStorage saja
     try {
       localStorage.setItem(
         `vote_${currentUser.username}`,
@@ -310,12 +272,10 @@ async function submitVote() {
     }
   }
 
-  // Update session untuk hasil
   currentUser.voted = true;
   currentUser.votedFor = selectedCandidate;
   saveSession(currentUser);
 
-  // Tampilkan halaman terimakasih
   setTimeout(() => loadThankyouPageAndRefresh(), 100);
 }
 
@@ -352,7 +312,6 @@ function listenVotes(context) {
     `🔍 listenVotes context="${context}", firebaseConnected=${firebaseConnected}`
   );
 
-  // Selalu coba setup Firebase listener, dia akan trigger data sekali connected
   if (db) {
     try {
       const votesRef = db.ref("votes");
@@ -372,13 +331,11 @@ function listenVotes(context) {
         },
         (error) => {
           console.error("❌ Firebase listener error:", error.message);
-          // Fallback ke localStorage jika Firebase error
           console.log("⚠️ Fallback to localStorage after Firebase error");
           loadVotesFromLocal(context);
         }
       );
 
-      // Simpan unsubscribe function
       unsubscribeVotes = () => {
         console.log(`🔌 Stopping Firebase listener for ${context}`);
         votesRef.off("value");
@@ -386,20 +343,17 @@ function listenVotes(context) {
       console.log(`✅ Firebase realtime listener aktif untuk: ${context}`);
     } catch (e) {
       console.error("❌ Error setting up Firebase listener:", e.message);
-      // Fallback ke localStorage
       loadVotesFromLocal(context);
     }
   } else {
-    // db tidak ada
     console.warn("⚠️ Database object not initialized. Using localStorage.");
     loadVotesFromLocal(context);
   }
 }
 
 function loadVotesFromLocal(context) {
-  // Kumpulkan semua votes dari localStorage
   const votes = [];
-  for (let i = 1; i <= 50; i++) {
+  for (let i = 1; i <= 100; i++) {
     const crewVote = localStorage.getItem(`vote_crew${i}`);
     const cacrewVote = localStorage.getItem(`vote_cacrew${i}`);
 
@@ -408,6 +362,37 @@ function loadVotesFromLocal(context) {
   }
 
   updateResultUI(votes, context);
+}
+
+function renderWinner(counts, total) {
+  const maxCount = Math.max(...Object.values(counts));
+  const leadingCands = CANDIDATES.filter((c) => counts[c.id] === maxCount);
+
+  if (total > 0) {
+    if (leadingCands.length > 1) {
+      document.getElementById("winner-name").textContent = leadingCands
+        .map((c) => c.name)
+        .join(" & ");
+      document.getElementById("winner-detail").textContent = leadingCands
+        .map(
+          (c) =>
+            `${c.name}: ${counts[c.id]} suara (${(
+              (counts[c.id] / total) *
+              100
+            ).toFixed(1)}%)`
+        )
+        .join(" | ");
+    } else {
+      const leadCand = leadingCands[0];
+      document.getElementById("winner-name").textContent = leadCand.name;
+      document.getElementById("winner-detail").textContent = `${
+        counts[leadCand.id]
+      } suara (${((counts[leadCand.id] / total) * 100).toFixed(1)}%)`;
+    }
+    document.getElementById("winner-banner").style.display = "flex";
+  }
+
+  return leadingCands;
 }
 
 function updateResultUI(votes, context) {
@@ -419,43 +404,10 @@ function updateResultUI(votes, context) {
 
   if (context === "result") {
     document.getElementById("stat-total").textContent = total;
-
-    // Cari semua kandidat dengan suara tertinggi (handle tie)
-    const maxCount = Math.max(...Object.values(counts));
-    const leadingIds = Object.keys(counts)
-      .filter((id) => counts[id] === maxCount)
-      .map(Number);
-    const leadingCands = CANDIDATES.filter((c) => leadingIds.includes(c.id));
-
-    // Tampilkan semua nama di stat jika ada tie
-    const leadingNames = leadingCands.map((c) => c.name).join(" & ");
-    document.getElementById("stat-leading").textContent = leadingNames;
-
-    if (total > 0) {
-      // Tampilkan semua nama jika ada tie
-      if (leadingCands.length > 1) {
-        const names = leadingCands.map((c) => c.name).join(" & ");
-        document.getElementById("winner-name").textContent = names;
-        const detail = leadingCands
-          .map(
-            (c) =>
-              `${c.name}: ${counts[c.id]} suara (${(
-                (counts[c.id] / total) *
-                100
-              ).toFixed(1)}%)`
-          )
-          .join(" | ");
-        document.getElementById("winner-detail").textContent = detail;
-      } else {
-        const leadCand = leadingCands[0];
-        document.getElementById("winner-name").textContent = leadCand.name;
-        document.getElementById("winner-detail").textContent = `${
-          counts[leadCand.id]
-        } suara (${((counts[leadCand.id] / total) * 100).toFixed(1)}%)`;
-      }
-      document.getElementById("winner-banner").style.display = "flex";
-    }
-
+    const leadingCands = renderWinner(counts, total);
+    document.getElementById("stat-leading").textContent = leadingCands
+      .map((c) => c.name)
+      .join(" & ");
     renderBarList("bar-list", counts, total);
     renderCharts("chart-bar", "chart-pie", counts);
   } else if (context === "admin") {
@@ -464,36 +416,7 @@ function updateResultUI(votes, context) {
     document.getElementById("admin-c2").textContent = counts[2];
     document.getElementById("admin-c3").textContent = counts[3];
 
-    // Tampilkan winner banner untuk admin
-    const leadingIds = Object.keys(counts)
-      .filter((id) => counts[id] === Math.max(...Object.values(counts)))
-      .map(Number);
-    const leadingCands = CANDIDATES.filter((c) => leadingIds.includes(c.id));
-
-    if (total > 0) {
-      if (leadingCands.length > 1) {
-        const names = leadingCands.map((c) => c.name).join(" & ");
-        document.getElementById("winner-name").textContent = names;
-        const detail = leadingCands
-          .map(
-            (c) =>
-              `${c.name}: ${counts[c.id]} suara (${(
-                (counts[c.id] / total) *
-                100
-              ).toFixed(1)}%)`
-          )
-          .join(" | ");
-        document.getElementById("winner-detail").textContent = detail;
-      } else {
-        const leadCand = leadingCands[0];
-        document.getElementById("winner-name").textContent = leadCand.name;
-        document.getElementById("winner-detail").textContent = `${
-          counts[leadCand.id]
-        } suara (${((counts[leadCand.id] / total) * 100).toFixed(1)}%)`;
-      }
-      document.getElementById("winner-banner").style.display = "flex";
-    }
-
+    renderWinner(counts, total);
     renderVotersTable(votes);
     renderBarList("admin-bar-list", counts, total);
     renderCharts("admin-chart-bar", "admin-chart-pie", counts);
@@ -526,7 +449,6 @@ function renderCharts(barId, pieId, counts) {
   const data = CANDIDATES.map((c) => counts[c.id]);
   const colors = ["#4F46E5", "#059669", "#D97706"];
 
-  // Bar chart
   const barCtx = document.getElementById(barId).getContext("2d");
   if (barId === "chart-bar" && chartBarInst) chartBarInst.destroy();
   if (barId === "admin-chart-bar" && adminChartBarInst)
@@ -553,7 +475,6 @@ function renderCharts(barId, pieId, counts) {
   if (barId === "chart-bar") chartBarInst = barInst;
   else adminChartBarInst = barInst;
 
-  // Pie chart
   const pieCtx = document.getElementById(pieId).getContext("2d");
   if (pieId === "chart-pie" && chartPieInst) chartPieInst.destroy();
   if (pieId === "admin-chart-pie" && adminChartPieInst)
@@ -580,9 +501,6 @@ function renderCharts(barId, pieId, counts) {
   else adminChartPieInst = pieInst;
 }
 
-// ═══════════════════════════════════════
-// ADMIN PAGE
-// ═══════════════════════════════════════
 function loadAdminPage() {
   showPage("page-admin");
   listenVotes("admin");
@@ -607,10 +525,7 @@ function renderVotersTable(votes) {
       if (v.timestampLocal) {
         ts = new Date(v.timestampLocal).toLocaleString("id-ID");
       } else if (v.timestamp) {
-        ts =
-          typeof v.timestamp === "number"
-            ? new Date(v.timestamp).toLocaleString("id-ID")
-            : new Date(v.timestamp).toLocaleString("id-ID");
+        ts = new Date(v.timestamp).toLocaleString("id-ID");
       }
       return `
       <tr>
@@ -658,7 +573,7 @@ function downloadCSV() {
 
 function downloadCSVFromLocal() {
   const votes = [];
-  for (let i = 1; i <= 50; i++) {
+  for (let i = 1; i <= 100; i++) {
     const crewVote = localStorage.getItem(`vote_crew${i}`);
     const cacrewVote = localStorage.getItem(`vote_cacrew${i}`);
 
@@ -669,7 +584,6 @@ function downloadCSVFromLocal() {
 }
 
 function generateCSV(votes) {
-  // Generate CSV untuk hasil pemilihan (statistik)
   const counts = { 1: 0, 2: 0, 3: 0 };
   votes.forEach((v) => {
     if (v.candidateId && counts.hasOwnProperty(v.candidateId)) {
@@ -701,9 +615,6 @@ function generateCSV(votes) {
   showToast("File CSV hasil pemilihan berhasil diunduh", "success");
 }
 
-// ═══════════════════════════════════════
-// MODAL & TOAST HELPERS
-// ═══════════════════════════════════════
 function showModal(id) {
   document.getElementById(id).classList.add("show");
 }
@@ -719,11 +630,7 @@ function showToast(msg, type = "") {
   toastTimer = setTimeout(() => t.classList.remove("show"), 3500);
 }
 
-// ═══════════════════════════════════════
-// RESTORE SESSION ON LOAD
-// ═══════════════════════════════════════
 window.addEventListener("load", () => {
-  // Bersihkan listener lama jika ada
   if (unsubscribeVotes) {
     unsubscribeVotes();
     unsubscribeVotes = null;
@@ -731,27 +638,23 @@ window.addEventListener("load", () => {
 
   const session = loadSession();
 
-  // Jika tidak ada session, ke login page
   if (!session) {
     console.log("⚠️ No session found - returning to login");
     showPage("page-login");
     return;
   }
 
-  // Restore session
   currentUser = session;
 
-  // Tentukan halaman berdasarkan role dan status
   if (session.role === "admin") {
     console.log("✅ Loading Admin Page (Session Restore)...");
     loadAdminPage();
   } else if (session.onThankyouPage) {
-    // Jika user berada di thankyou page, tampilkan thankyou page
     console.log("✅ Loading Thankyou Page (Session Restore)...");
     showPage("page-thankyou");
   } else if (session.voted) {
-    console.log("✅ Loading Result Page (Session Restore)...");
-    loadResultPage();
+    console.log("✅ Loading Thankyou Page (Session Restore)...");
+    showPage("page-thankyou");
   } else {
     console.log("✅ Loading Vote Page (Session Restore)...");
     loadVotePage();
